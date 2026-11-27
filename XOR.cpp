@@ -1,63 +1,128 @@
 #include "Xor.h"
 #include <fstream>
-
+#include <string>
+#include <sstream>
+#include <iomanip>
 using namespace std;
 XOR::XOR(){
 
 }
-string XOR::cifrado(int t, string palabra,string Key){
-    string res;
 
-    int leng = palabra.size();
+string XOR::cifrado(int tam, string palabra, string Key) {
+    string res = "";
 
-    if(leng ==0){
-        return "" ;
+    if (tam <= 0 || Key.empty()) {
+        return "";
+    }
+    if (palabra.size() > tam * tam) {
+        return "";
+    }
+    int a = 0;
+
+    char **p = new char*[tam];
+
+    for (int f = 0; f < tam; f++) {
+        p[f] = new char[tam];
     }
 
-    int cant = (leng+t-1)/t;
+    for (int f = 0; f < tam; f++) {
+        for (int c = 0; c < tam; c++) {
 
-    char** bloques = new char*[cant];
+            if (a < palabra.size()) {
+                p[f][c] = palabra[a] ^ Key[a % Key.size()];
 
-    for(int i = 0;i<leng;i++){
-        int f = i/t;
-        int c = i%t;
+                res += p[f][c];
 
-        bloques[f][c] = palabra[i];
+                a++;
+            }
+        }
     }
 
-    for(int i = 0; i<leng;i++){
-        int f=i/t;
-        int c = i%t;
-
-        char letra = bloques[f][c];
-        char k = Key[i%Key.size()];
-
+    for (int f = 0; f < tam; f++) {
+        delete[] p[f];
     }
 
-
-    for (int i = 0; i < leng; i++) {
-        int f = i / t;
-        int c = i % t;
-
-        res += bloques[f][c];
-    }
-
-
-    for (int i = 0; i < cant; i++) {
-        delete[] bloques[i];
-    }
-
-    delete[] bloques;
+    delete[] p;
 
     return res;
-
 }
+
 string XOR::decifrado(int mov, string palabra,string Key){
+    return cifrado(mov,palabra,Key);
+}
+void XOR::cifradotxt(string Key){
+    string arch;
+    string temp;
+    int a = 0;
+    cout<<"Ingrese cuando bloques quiere para la palabra\n";
+    cin >> a;
+    cout << "Ingrese la ruta del archivo .txt a cifrar:\n";
+    getline(cin >> ws, arch);
+
+    ofstream Archivo_salida("SALIDA_XOR.txt");
+    ifstream p(arch);
+
+
+
+    while (getline(p,temp)) {
+        Archivo_salida << cifrado(a,temp,Key);
+    }
+    cout<<"Se cifro el texto en Salida_XOR.txt\n";
 
 }
-void XOR::cifradotxt(int mov){
+void XOR::decifradotxt(int mov, string palabra,string Key){
+    string arch;
+    string temp;
+    int a = 0;
+    cout<<"Ingrese cuando bloques quiere para la palabra\n";
+    cin >> a;
+    cout << "Ingrese la ruta del archivo .txt a decifrar:\n";
+    getline(cin >> ws, arch);
 
+    ofstream Archivo_salida("SALIDA_XOR.txt");
+    ifstream p(arch);
+
+
+
+    while (getline(p,temp)) {
+        Archivo_salida << cifrado(a,temp,Key);
+    }
+    cout<<"Se cifro el texto en Salida_XOR.txt\n";
 }
-void XOR::decifradotxt(int mov){
+string XOR::hexa(string palabra) {
+    stringstream res;
+
+    for (int i = 0; i < palabra.size(); i++) {
+        res << hex << uppercase << setw(2)
+        << setfill('0')
+        << static_cast<int>(
+               static_cast<unsigned char>(palabra[i]));
+    }
+
+    return res.str();
+}
+string XOR::bytes(string palabra){
+    string res ="";
+    if(palabra.empty() || palabra.size() % 3 != 0){
+        return "";
+}
+    for(int i = 0;i<palabra.size(); i+= 3){
+    string parte = palabra.substr(i,3);
+
+        for(int j = 0; j<parte.size(); j++){
+        if(parte[j]<'0' || parte[j]> '9'){
+                return "";
+        }
+
+        }
+        int numero = stoi(parte);
+
+        if(numero>255){
+            return "";
+        }
+
+        res += static_cast<char>(numero);
+    }
+    return res;
 
 }

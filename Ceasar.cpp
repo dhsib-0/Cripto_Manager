@@ -70,7 +70,7 @@ void Ceasar::cifradotxt(int mov) {
         return;
     }else{
 
-    while (getline(palabra, texto)) {
+    while (getline(palabra,texto)) {
         res << cifrado(mov, texto,false);
     }
     cout<<"Ya se cifro el texto en el archivo Salida.txt\n";
