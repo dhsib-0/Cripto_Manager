@@ -32,27 +32,27 @@ string Ceasar::cifrado(int mov,string palabra,bool ver) {
 
 }
 
- string Ceasar::decifrado(int mov, string palabra,bool ver){
-     char temp;
+string Ceasar::decifrado(int mov, string palabra, bool ver) {
+    char temp;
+    string res = "";
 
-     string res = "";
+    mov = mov % 26;
 
-     for (int i = 0; i < palabra.size(); i++) {
-         temp = palabra[i];
+    for (int i = 0; i < palabra.size(); i++) {
+        temp = palabra[i];
 
-         if (temp >= 'A' && temp <= 'Z') {
-             temp = 'A' + (temp - 'A' - mov) % 26;
-         }
-         else if (temp >= 'a' && temp <= 'z') {
-             temp = 'a' + (temp - 'a' - mov) % 26;
-         }
+        if (temp >= 'A' && temp <= 'Z') {
+            temp = 'A' + (temp - 'A' - mov + 26) % 26;
+        }
+        else if (temp >= 'a' && temp <= 'z') {
+            temp = 'a' + (temp - 'a' - mov + 26) % 26;
+        }
 
-         res += temp;
-     }
+        res += temp;
+    }
 
-     return res;
-
- }
+    return res;
+}
 
 
 void Ceasar::cifradotxt(int mov) {

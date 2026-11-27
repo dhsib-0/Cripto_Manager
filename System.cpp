@@ -107,11 +107,11 @@ void System::MenuP(){
                 break;
             }
             case 5:{
-                return;
+                break;
             }
             }
 
-
+            break;
         }
         case 2:{
             printXOR();
@@ -140,6 +140,8 @@ void System::MenuP(){
                 break;
             }
             case 2:{
+                x.cifradotxt();
+
 
 
                 break;
@@ -177,6 +179,11 @@ void System::MenuP(){
                 cout << "Texto descifrado: " << res << endl;
 
                 break;
+            }
+            case 4:{
+                x.decifradotxt();
+                break;
+
             }
 
             }

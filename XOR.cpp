@@ -50,44 +50,79 @@ string XOR::cifrado(int tam, string palabra, string Key) {
 string XOR::decifrado(int mov, string palabra,string Key){
     return cifrado(mov,palabra,Key);
 }
-void XOR::cifradotxt(string Key){
-    string arch;
-    string temp;
+void XOR::cifradotxt() {
+    string arch, Key;
+    string temp = "";
     int a = 0;
-    cout<<"Ingrese cuando bloques quiere para la palabra\n";
+    char letra;
+    cout << "Ingrese el tamano de la matriz:\n";
     cin >> a;
+    cout << "Ingrese la llave del cifrado:\n";
+    cin >> Key;
     cout << "Ingrese la ruta del archivo .txt a cifrar:\n";
     getline(cin >> ws, arch);
-
-    ofstream Archivo_salida("SALIDA_XOR.txt");
-    ifstream p(arch);
-
-
-
-    while (getline(p,temp)) {
-        Archivo_salida << cifrado(a,temp,Key);
+    ifstream p(arch, ios::binary);
+    if (!p.is_open() || a <= 0 || Key.empty()) {
+        cout << "Datos invalidos\n";
+        return;
     }
-    cout<<"Se cifro el texto en Salida_XOR.txt\n";
+    ofstream Archivo_salida("SALIDA_XOR.txt", ios::binary);
 
+    while (p.get(letra)) {
+        temp += letra;
+        if (temp.size() == a * a) {
+            Archivo_salida << cifrado(a, temp, Key);
+            temp = "";
+        }
+    }
+    if (!temp.empty()) {
+        Archivo_salida << cifrado(a, temp, Key);
+    }
+    p.close();
+    Archivo_salida.close();
+    cout << "Se cifro el texto en SALIDA_XOR.txt\n";
 }
-void XOR::decifradotxt(int mov, string palabra,string Key){
-    string arch;
-    string temp;
+void XOR::decifradotxt() {
+    string arch, Key;
+    string temp = "";
     int a = 0;
-    cout<<"Ingrese cuando bloques quiere para la palabra\n";
+    char letra;
+
+    cout << "Ingrese el tamano de la matriz:\n";
     cin >> a;
+
+    cout << "Ingrese la llave del cifrado:\n";
+    cin >> Key;
+
     cout << "Ingrese la ruta del archivo .txt a decifrar:\n";
     getline(cin >> ws, arch);
 
-    ofstream Archivo_salida("SALIDA_XOR.txt");
-    ifstream p(arch);
+    ifstream p(arch, ios::binary);
 
-
-
-    while (getline(p,temp)) {
-        Archivo_salida << cifrado(a,temp,Key);
+    if (!p.is_open() || a <= 0 || Key.empty()) {
+        cout << "Datos invalidos\n";
+        return;
     }
-    cout<<"Se cifro el texto en Salida_XOR.txt\n";
+
+    ofstream Archivo_salida("DECIFRADO_XOR.txt", ios::binary);
+
+    while (p.get(letra)) {
+        temp += letra;
+
+        if (temp.size() == a * a) {
+            Archivo_salida << decifrado(a, temp, Key);
+            temp = "";
+        }
+    }
+
+    if (!temp.empty()) {
+        Archivo_salida << decifrado(a, temp, Key);
+    }
+
+    p.close();
+    Archivo_salida.close();
+
+    cout << "Se decifro el texto en DECIFRADO_XOR.txt\n";
 }
 string XOR::hexa(string palabra) {
     stringstream res;
