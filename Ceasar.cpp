@@ -1,19 +1,20 @@
 #include "Ceasar.h"
+#include <iostream>
 #include <fstream>
 #include <string>
 #include <cmath>
+#include <limits>
 using namespace std;
 
-
-Ceasar::Ceasar(){
+Ceasar::Ceasar() {
 
 }
 
-
-string Ceasar::cifrado(int mov,string palabra,bool ver) {
+string Ceasar::cifrado(int mov, string palabra, bool ver) {
     char temp;
+    string res = "";
 
-        string res = "";
+    mov = mov % 26;
 
     for (int i = 0; i < palabra.size(); i++) {
         temp = palabra[i];
@@ -29,7 +30,6 @@ string Ceasar::cifrado(int mov,string palabra,bool ver) {
     }
 
     return res;
-
 }
 
 string Ceasar::decifrado(int mov, string palabra, bool ver) {
@@ -54,7 +54,6 @@ string Ceasar::decifrado(int mov, string palabra, bool ver) {
     return res;
 }
 
-
 void Ceasar::cifradotxt(int mov) {
     string arch;
     string texto;
@@ -62,43 +61,103 @@ void Ceasar::cifradotxt(int mov) {
     cout << "Ingrese la ruta del archivo .txt a cifrar:\n";
     getline(cin >> ws, arch);
 
+    while (cin.fail() || arch.empty()) {
+        if (cin.eof()) {
+            return;
+        }
+
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+        cout << "Ingrese una ruta valida:\n";
+        getline(cin >> ws, arch);
+    }
+
     ifstream palabra(arch);
-    ofstream res("Salida.txt");
 
-    if (!palabra.is_open()) {
+    while (!palabra.is_open()) {
         cout << "Error al abrir el archivo\n";
+        cout << "Ingrese nuevamente la ruta:\n";
+
+        if (!getline(cin >> ws, arch)) {
+            return;
+        }
+
+        palabra.clear();
+        palabra.open(arch);
+    }
+
+    ofstream res("Salida_Cesar.txt");
+
+    if (!res.is_open()) {
+        cout << "Error al crear el archivo de salida\n";
         return;
-    }else{
-
-    while (getline(palabra,texto)) {
-        res << cifrado(mov, texto,false);
-    }
-    cout<<"Ya se cifro el texto en el archivo Salida.txt\n";
     }
 
+    while (getline(palabra, texto)) {
+        res << cifrado(mov, texto, false);
 
+        if (!palabra.eof()) {
+            res << '\n';
+        }
+    }
+
+    palabra.close();
+    res.close();
+
+    cout << "Ya se cifro el texto en Salida_Cesar.txt\n";
 }
 
-void Ceasar::decifradotxt(int mov){
+void Ceasar::decifradotxt(int mov) {
     string arch;
     string texto;
 
     cout << "Ingrese la ruta del archivo .txt a decifrar:\n";
     getline(cin >> ws, arch);
 
-    ifstream palabra(arch);
-    ofstream res("Salida.txt");
-
-    if (!palabra.is_open()) {
-        cout << "Error al abrir el archivo\n";
-        return;
-    }else{
-
-        while (getline(palabra, texto)) {
-            res << decifrado(mov, texto,false);
+    while (cin.fail() || arch.empty()) {
+        if (cin.eof()) {
+            return;
         }
-        cout<<"Ya se cifro el texto en el archivo Salida.txt\n";
+
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+        cout << "Ingrese una ruta valida:\n";
+        getline(cin >> ws, arch);
     }
+
+    ifstream palabra(arch);
+
+    while (!palabra.is_open()) {
+        cout << "Error al abrir el archivo\n";
+        cout << "Ingrese nuevamente la ruta:\n";
+
+        if (!getline(cin >> ws, arch)) {
+            return;
+        }
+
+        palabra.clear();
+        palabra.open(arch);
+    }
+
+    ofstream res("Decifrado_Ceasar.txt");
+
+    if (!res.is_open()) {
+        cout << "Error al crear el archivo de salida\n";
+        return;
+    }
+
+    while (getline(palabra, texto)) {
+        res << decifrado(mov, texto, false);
+
+        if (!palabra.eof()) {
+            res << '\n';
+        }
+    }
+
+    palabra.close();
+    res.close();
+
+    cout << "Ya se decifro el texto en Decifrado_Ceasar.txt\n";
 }
-
-
