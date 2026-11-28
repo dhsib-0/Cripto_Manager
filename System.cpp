@@ -191,25 +191,25 @@ void System::MenuP() {
                     string palabra, key;
 
                     cout << "Ingrese la palabra a cifrar: ";
-                    cin >> palabra;
+                    getline(cin >> ws,palabra);
 
                     while (cin.fail() || palabra.empty()) {
                         cin.clear();
                         cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
                         cout << "Ingrese una palabra valida: ";
-                        cin >> palabra;
+                        getline(cin >> ws,palabra);
                     }
 
                     cout << "Ingrese la llave de la palabra: ";
-                    cin >> key;
+                   getline(cin >> ws,key);
 
                     while (cin.fail() || key.empty()) {
                         cin.clear();
                         cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
                         cout << "Ingrese una llave valida: ";
-                        cin >> key;
+                       getline(cin >> ws,key);
                     }
 
                     string res = x.cifrado(3, palabra, key);
@@ -442,3 +442,39 @@ void printVige(){
     cout<<"Seleccione: ";
 
 }
+
+void print() {
+    cout << string(20, '=') << "\n";
+    cout << "CRIPTO MANAGER\n";
+    cout << "1. Cifrado Cesar\n";
+    cout << "2. Cifrado XOR\n";
+    cout << "3. Cifrado Vigenere\n";
+    cout << "4. Salir\n";
+    cout << string(20, '=') << "\n";
+    cout << "Seleccione: ";
+}
+
+void printCeasar() {
+    cout << string(20, '=') << "\n";
+    cout << "--CIFRADO CESAR--\n";
+    cout << "1. Cifrar Texto\n";
+    cout << "2. Cifrar Archivo.txt\n";
+    cout << "3. Decifrar Texto\n";
+    cout << "4. Decifrar Archivo.txt\n";
+    cout << "5. Volver al Menu Principal\n";
+    cout << string(20, '=') << "\n";
+    cout << "Seleccione: ";
+}
+
+void printXOR() {
+    cout << string(20, '=') << "\n";
+    cout << "--CIFRADO XOR--\n";
+    cout << "1. Cifrar Texto\n";
+    cout << "2. Cifrar Archivo.txt\n";
+    cout << "3. Decifrar Texto\n";
+    cout << "4. Decifrar Archivo.txt\n";
+    cout << "5. Volver al Menu Principal\n";
+    cout << string(20, '=') << "\n";
+    cout << "Seleccione: ";
+}
+
