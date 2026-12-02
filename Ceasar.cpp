@@ -10,49 +10,83 @@ Ceasar::Ceasar() {
 
 }
 
+
 string Ceasar::cifrado(int mov, string palabra, bool ver) {
-    char temp;
     string res = "";
 
-    mov = mov % 26;
+    mov = mov % 95;
 
     for (int i = 0; i < palabra.size(); i++) {
-        temp = palabra[i];
 
-        if (temp >= 'A' && temp <= 'Z') {
-            temp = 'A' + (temp - 'A' + mov) % 26;
-        }
-        else if (temp >= 'a' && temp <= 'z') {
-            temp = 'a' + (temp - 'a' + mov) % 26;
+
+        if (i + 1 < palabra.size() &&
+            static_cast<unsigned char>(palabra[i]) == 0xC3) {
+
+            unsigned char siguiente = palabra[i + 1];
+
+            if (siguiente == 0xB1) {
+                res += "Ñ";
+                i++;
+                continue;
+            }
+            else if (siguiente == 0x91) {
+                res += "ñ";
+                i++;
+                continue;
+            }
         }
 
-        res += temp;
+        unsigned char temp = palabra[i];
+
+        if (temp >= 32 && temp <= 126) {
+            temp = 32 + (temp - 32 + mov) % 95;
+        }
+
+        res += static_cast<char>(temp);
     }
 
     return res;
 }
+
+
 
 string Ceasar::decifrado(int mov, string palabra, bool ver) {
-    char temp;
     string res = "";
 
-    mov = mov % 26;
+    mov = mov % 95;
 
     for (int i = 0; i < palabra.size(); i++) {
-        temp = palabra[i];
 
-        if (temp >= 'A' && temp <= 'Z') {
-            temp = 'A' + (temp - 'A' - mov + 26) % 26;
-        }
-        else if (temp >= 'a' && temp <= 'z') {
-            temp = 'a' + (temp - 'a' - mov + 26) % 26;
+
+        if (i + 1 < palabra.size() &&
+            static_cast<unsigned char>(palabra[i]) == 0xC3) {
+
+            unsigned char siguiente = palabra[i + 1];
+
+            if (siguiente == 0xB1) {
+                res += "Ñ";
+                i++;
+                continue;
+            }
+            else if (siguiente == 0x91) {
+                res += "ñ";
+                i++;
+                continue;
+            }
         }
 
-        res += temp;
+        unsigned char temp = palabra[i];
+
+        if (temp >= 32 && temp <= 126) {
+            temp = 32 + (temp - 32 - mov + 95) % 95;
+        }
+
+        res += static_cast<char>(temp);
     }
 
     return res;
 }
+
 
 void Ceasar::cifradotxt(int mov) {
     string arch;

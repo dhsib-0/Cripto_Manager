@@ -264,8 +264,7 @@ string XOR::hexa(string palabra) {
     for (int i = 0; i < palabra.size(); i++) {
         res << hex << uppercase << setw(2)
         << setfill('0')
-        << static_cast<int>(
-               static_cast<unsigned char>(palabra[i]));
+        << static_cast<int>( static_cast<unsigned char>(palabra[i]));
     }
 
     return res.str();

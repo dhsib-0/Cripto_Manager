@@ -69,10 +69,7 @@ void Vig::cifradotxt() {
     cout << "Ingrese la llave del cifrado:\n";
     cin >> Key;
 
-    while (cin.fail() || Key.empty() ||
-           Key.find_first_not_of(
-               "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-               "abcdefghijklmnopqrstuvwxyz") != string::npos) {
+    while (cin.fail() || Key.empty()) {
 
         if (cin.eof()) {
             return;
