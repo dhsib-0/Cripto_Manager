@@ -5,6 +5,6 @@ using namespace std;
 int main()
 {
     System s;
-    s.MenuP();
+    s.access();
 
 }

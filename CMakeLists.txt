@@ -13,7 +13,9 @@ add_executable(Cripto_Manager main.cpp
     Ceasar.cpp
     Ceasar.h
     Vigenere.h
-    Vigenere.cpp)
+    Vigenere.cpp
+    User.h
+    User.cpp)
 
 include(GNUInstallDirs)
 install(TARGETS Cripto_Manager

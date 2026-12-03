@@ -3,6 +3,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/Cripto_Manager.dir/Ceasar.cpp.obj.d"
   "CMakeFiles/Cripto_Manager.dir/System.cpp.obj"
   "CMakeFiles/Cripto_Manager.dir/System.cpp.obj.d"
+  "CMakeFiles/Cripto_Manager.dir/User.cpp.obj"
+  "CMakeFiles/Cripto_Manager.dir/User.cpp.obj.d"
   "CMakeFiles/Cripto_Manager.dir/Vigenere.cpp.obj"
   "CMakeFiles/Cripto_Manager.dir/Vigenere.cpp.obj.d"
   "CMakeFiles/Cripto_Manager.dir/XOR.cpp.obj"

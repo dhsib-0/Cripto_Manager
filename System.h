@@ -4,7 +4,8 @@
 class System{
 public:
     System();
-    void MenuP();
+    void MenuP(bool admin);
+    void access();
 };
 
 #endif // SYSTEM_H

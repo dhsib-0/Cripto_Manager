@@ -1,480 +1,369 @@
 #include <iostream>
 #include <string>
+#include <limits>
+#include <iomanip>
 #include "System.h"
 #include "Ceasar.h"
 #include "XOR.h"
-#include <limits>
-#include <iomanip>
 #include "Vigenere.h"
+#include "User.h"
 using namespace std;
+
 void print();
 void printXOR();
 void printCeasar();
 void printVige();
-System::System(){
+void printAdmin();
+void usados();
 
+int vi = 0, xo = 0, ce = 0;
+
+
+bool leerNumero(string mensaje, int &numero, int minimo, int maximo) {
+    while (true) {
+        cout << mensaje;
+        if (cin >> numero) {
+            if (numero >= minimo && numero <= maximo) {
+                return true;
+            }
+        } else if (cin.eof()) {
+            return false;
+        }
+
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Numero invalido, intente nuevamente.\n";
+    }
 }
 
-void System::MenuP() {
+bool leerTexto(string mensaje, string &texto) {
+    while (true) {
+        cout << mensaje;
+        if (!getline(cin >> ws, texto)) {
+            return false;
+        }
+        if (!texto.empty()) {
+            return true;
+        }
+        cout << "Ingrese un texto valido.\n";
+    }
+}
+
+bool leerClaveVig(string mensaje, string &clave) {
+    while (true) {
+        if (!leerTexto(mensaje, clave)) {
+            return false;
+        }
+        if (clave.find_first_not_of(
+                "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") == string::npos) {
+            return true;
+        }
+        cout << "La llave solo debe contener letras.\n";
+    }
+}
+
+bool leerDecimal(string &texto) {
+    while (true) {
+        if (!leerTexto("Ingrese el texto cifrado en decimal: ", texto)) {
+            return false;
+        }
+        if (texto.size() % 3 == 0 &&
+            texto.find_first_not_of("0123456789") == string::npos) {
+            return true;
+        }
+        cout << "El texto debe tener grupos de 3 digitos (000 a 255).\n";
+    }
+}
+
+System::System() {
+}
+
+void System::access() {
+    int op = 0;
+    string usuario, contra;
+
+    do {
+        cout << string(20, '=') << '\n';
+        cout << "  CRIPTO MANAGER\n";
+        cout << string(20, '=') << '\n';
+        cout << "1. Iniciar Sesion\n";
+        cout << "2. Registrar\n";
+        cout << "3. Salir\n";
+
+        if (!leerNumero("Eleccion: ", op, 1, 3)) return;
+
+        switch (op) {
+        case 1: {
+            if (!leerTexto("Usuario: ", usuario)) return;
+            if (!leerTexto("Contrasena: ", contra)) return;
+
+            user u(usuario, contra);
+            if (u.iniciar()) {
+                string rol = u.ObtenerRol();
+
+                MenuP(rol == "Admin" || rol == "Administrador");
+            }
+            break;
+        }
+        case 2: {
+            if (!leerTexto("Nuevo usuario: ", usuario)) return;
+            if (!leerTexto("Nueva contrasena: ", contra)) return;
+
+            user u(usuario, contra);
+            u.Reg();
+            break;
+        }
+        case 3:
+            cout << "Saliendo del programa...\n";
+            break;
+        }
+    } while (op != 3);
+}
+
+void System::MenuP(bool admin) {
     int op = 0;
     int subop = 0;
 
     do {
-        print();
-        cin >> op;
+        if (admin) printAdmin();
+        else print();
 
-        while (cin.fail() || op < 1 || op > 4) {
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            system("cls");
-
-            cout << "Error: Numero invalido, intente nuevamente\n";
-
-            print();
-            cin >> op;
-        }
+        if (!leerNumero("Seleccione: ", op, 1, admin ? 7 : 4)) return;
 
         switch (op) {
-
-        // Opciones Ceasar
         case 1: {
             Ceasar c;
             string palabra;
-            int mov;
-
+            int mov = 0;
             do {
                 printCeasar();
-                cin >> subop;
-
-                while (cin.fail() || subop < 1 || subop > 5) {
-                    cin.clear();
-                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                    system("cls");
-
-                    cout << "Opcion invalida\n";
-
-                    printCeasar();
-                    cin >> subop;
-                }
+                if (!leerNumero("Seleccione: ", subop, 1, 5)) return;
 
                 switch (subop) {
-
                 case 1: {
-                    cout << "Ingrese la palabra a cifrar: ";
-                    getline(cin >> ws, palabra);
-
-                    while (cin.fail() || palabra.empty()) {
-                        cin.clear();
-                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-                        cout << "Ingrese una palabra valida: ";
-                        getline(cin >> ws, palabra);
-                    }
-
-                    cout << "Ingrese cuantos movimientos desea: ";
-                    cin >> mov;
-
-                    while (cin.fail() || mov < 0) {
-                        cin.clear();
-                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-                        cout << "Ingrese un movimiento valido: ";
-                        cin >> mov;
-                    }
-
+                    if (!leerTexto("Ingrese la palabra a cifrar: ", palabra)) return;
+                    if (!leerNumero("Ingrese cuantos movimientos desea: ", mov, 0,
+                                    numeric_limits<int>::max())) return;
                     string res = c.cifrado(mov, palabra, true);
-
-                    cout << string(20, '=') << "\n";
-                    cout << "\t" << res << "\n";
-                    cout << string(20, '=') << "\n";
-
+                    cout << string(20, '=') << '\n';
+                    cout << '\t' << res << '\n';
+                    cout << string(20, '=') << '\n';
+                    ce++;
                     break;
                 }
-
-                case 2: {
-                    cout << "Ingrese cuantos movimientos desea: ";
-                    cin >> mov;
-
-                    while (cin.fail() || mov < 0) {
-                        cin.clear();
-                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-                        cout << "Ingrese un movimiento valido: ";
-                        cin >> mov;
-                    }
-
+                case 2:
+                    if (!leerNumero("Ingrese cuantos movimientos desea: ", mov, 0,
+                                    numeric_limits<int>::max())) return;
                     c.cifradotxt(mov);
-
+                    ce++;
                     break;
-                }
-
                 case 3: {
-                    cout << "Ingrese la palabra a decifrar: ";
-                    getline(cin >> ws, palabra);
-
-                    while (cin.fail() || palabra.empty()) {
-                        cin.clear();
-                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-                        cout << "Ingrese una palabra valida: ";
-                        getline(cin >> ws, palabra);
-                    }
-
-                    cout << "Ingrese cuantos movimientos son para decifrar: ";
-                    cin >> mov;
-
-                    while (cin.fail() || mov < 0) {
-                        cin.clear();
-                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-                        cout << "Ingrese un movimiento valido: ";
-                        cin >> mov;
-                    }
-
+                    if (!leerTexto("Ingrese la palabra a decifrar: ", palabra)) return;
+                    if (!leerNumero("Ingrese cuantos movimientos son para decifrar: ", mov, 0,
+                                    numeric_limits<int>::max())) return;
                     string res = c.decifrado(mov, palabra, true);
-
-                    cout << string(20, '=') << "\n";
-                    cout << "\t" << res << "\n";
-                    cout << string(20, '=') << "\n";
-
+                    cout << string(20, '=') << '\n';
+                    cout << '\t' << res << '\n';
+                    cout << string(20, '=') << '\n';
+                    ce++;
                     break;
                 }
-
-                case 4: {
-                    cout << "Ingrese cuantos movimientos desea: ";
-                    cin >> mov;
-
-                    while (cin.fail() || mov < 0) {
-                        cin.clear();
-                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-                        cout << "Ingrese un movimiento valido: ";
-                        cin >> mov;
-                    }
-
+                case 4:
+                    if (!leerNumero("Ingrese cuantos movimientos desea: ", mov, 0,
+                                    numeric_limits<int>::max())) return;
                     c.decifradotxt(mov);
-
+                    ce++;
+                    break;
+                case 5:
                     break;
                 }
-
-                case 5: {
-                    break;
-                }
-                }
-
             } while (subop != 5);
-
             break;
         }
-
-        // Opciones XOR
         case 2: {
             XOR x;
-
             do {
                 printXOR();
-                cin >> subop;
-
-                while (cin.fail() || subop < 1 || subop > 5) {
-                    cin.clear();
-                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-                    cout << "Opcion invalida\n";
-
-                    printXOR();
-                    cin >> subop;
-                }
+                if (!leerNumero("Seleccione: ", subop, 1, 5)) return;
 
                 switch (subop) {
-
                 case 1: {
                     string palabra, key;
+                    int tam = 0;
+                    if (!leerTexto("Ingrese la palabra a cifrar: ", palabra)) return;
+                    if (!leerTexto("Ingrese la llave de la palabra: ", key)) return;
+                    if (!leerNumero("Ingrese el tamano deseado de los bloques: ", tam, 1,
+                                    numeric_limits<int>::max())) return;
 
-                    cout << "Ingrese la palabra a cifrar: ";
-                    getline(cin >> ws,palabra);
-
-                    while (cin.fail() || palabra.empty()) {
-                        cin.clear();
-                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-                        cout << "Ingrese una palabra valida: ";
-                        getline(cin >> ws,palabra);
+                    string res = x.cifrado(tam, palabra, key);
+                    if (res.empty()) {
+                        cout << "Error al cifrar el texto.\n";
+                        break;
                     }
-
-                    cout << "Ingrese la llave de la palabra: ";
-                   getline(cin >> ws,key);
-
-                    while (cin.fail() || key.empty()) {
-                        cin.clear();
-                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-                        cout << "Ingrese una llave valida: ";
-                       getline(cin >> ws,key);
-                    }
-
-                    string res = x.cifrado(3, palabra, key);
-
                     cout << "Texto cifrado: ";
-
-                    for (int i = 0; i < res.size(); i++) {
+                    for (int i = 0; i < static_cast<int>(res.size()); i++) {
                         cout << setw(3) << setfill('0')
-                        << static_cast<int>(
-                            static_cast<unsigned char>(res[i]));
+                        << static_cast<int>(static_cast<unsigned char>(res[i]));
                     }
-
-                    cout << endl;
-
+                    cout << '\n';
+                    xo++;
                     break;
                 }
-
-                case 2: {
+                case 2:
                     x.cifradotxt();
-
+                    xo++;
                     break;
-                }
-
                 case 3: {
-                    string palabra;
-                    string key;
-                    int bloq;
-
-                    cout << "Ingrese el texto cifrado en decimal: ";
-                    cin >> palabra;
-
-                    while (cin.fail() || palabra.empty() ||
-                           palabra.size() % 3 != 0 ||
-                           palabra.find_first_not_of("0123456789") != string::npos) {
-
-                        cin.clear();
-                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-                        cout << "Ingrese un texto cifrado valido: ";
-                        cin >> palabra;
-                    }
-
-                    cout << "Ingrese la llave: ";
-                    cin >> key;
-
-                    while (cin.fail() || key.empty()) {
-                        cin.clear();
-                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-                        cout << "Ingrese una llave valida: ";
-                        cin >> key;
-                    }
-
-                    cout << "Ingrese el tamano de la matriz: ";
-                    cin >> bloq;
-
-                    while (cin.fail() || bloq <= 0) {
-                        cin.clear();
-                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-                        cout << "Ingrese un tamano valido: ";
-                        cin >> bloq;
-                    }
+                    string palabra, key;
+                    int bloq = 0;
+                    if (!leerDecimal(palabra)) return;
+                    if (!leerTexto("Ingrese la llave: ", key)) return;
+                    if (!leerNumero("Ingrese el tamano de los bloques: ", bloq, 1,
+                                    numeric_limits<int>::max())) return;
 
                     string convertido = x.bytes(palabra);
-
-                    if (convertido.empty() ||
-                        convertido.size() > 1LL * bloq * bloq) {
-                        cout << "Texto cifrado invalido o matriz insuficiente\n";
+                    if (convertido.empty()) {
+                        cout << "Texto cifrado invalido (bytes fuera de 000-255).\n";
                         break;
                     }
 
                     string res = x.decifrado(bloq, convertido, key);
-
-                    cout << "Texto descifrado: " << res << endl;
-
+                    if (res.empty()) {
+                        cout << "Error al descifrar el texto.\n";
+                        break;
+                    }
+                    cout << "Texto descifrado: " << res << '\n';
+                    xo++;
                     break;
                 }
-
-                case 4: {
+                case 4:
                     x.decifradotxt();
-
+                    xo++;
+                    break;
+                case 5:
                     break;
                 }
-
-                case 5: {
-                    break;
-                }
-                }
-
             } while (subop != 5);
-
             break;
         }
-
-        // Opciones Vigenere
         case 3: {
             Vig v;
-
             do {
                 printVige();
-                cin >> subop;
-
-                while (cin.fail() || subop < 1 || subop > 5) {
-                    cin.clear();
-                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-                    cout << "Opcion invalida\n";
-
-                    printVige();
-                    cin >> subop;
-                }
+                if (!leerNumero("Seleccione: ", subop, 1, 5)) return;
 
                 switch (subop) {
-
                 case 1: {
-                    string p = "", k = "";
-
-                    cout << "Favor ingrese la palabra a cifrar:\n";
-                    getline(cin >> ws, p);
-
-                    while (cin.fail() || p.empty()) {
-                        cin.clear();
-                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-                        cout << "Ingrese una palabra valida: ";
-                        getline(cin >> ws, p);
-                    }
-
-                    cout << "Favor ingrese la palabra llave para cifrar:\n";
-                    cin >> k;
-
-                    while (cin.fail() || k.empty() ||
-                           k.find_first_not_of(
-                               "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-                               "abcdefghijklmnopqrstuvwxyz") != string::npos) {
-
-                        cin.clear();
-                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-                        cout << "La llave solo debe contener letras: ";
-                        cin >> k;
-                    }
-
-                    cout << string(5, '-') << "Texto Cifrado"
-                         << string(5, '-') << "\n";
-
-                    cout << v.cifrado(p, k) << "\n";
-
+                    string p, k;
+                    if (!leerTexto("Favor ingrese la palabra a cifrar: ", p)) return;
+                    if (!leerClaveVig("Favor ingrese la palabra llave para cifrar: ", k)) return;
+                    cout << string(5, '-') << "Texto Cifrado" << string(5, '-') << '\n';
+                    cout << v.cifrado(p, k) << '\n';
+                    vi++;
                     break;
                 }
-
-                case 2: {
+                case 2:
                     v.cifradotxt();
-
+                    vi++;
                     break;
-                }
-
                 case 3: {
-                    string c = "", k = "";
-
-                    cout << "Favor ingrese la palabra a decifrar:\n";
-                    getline(cin >> ws, c);
-
-                    while (cin.fail() || c.empty()) {
-                        cin.clear();
-                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-                        cout << "Ingrese una palabra valida: ";
-                        getline(cin >> ws, c);
-                    }
-
-                    cout << "Favor ingrese la palabra llave para el decifrado:\n";
-                    cin >> k;
-
-                    while (cin.fail() || k.empty() ||
-                           k.find_first_not_of(
-                               "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-                               "abcdefghijklmnopqrstuvwxyz") != string::npos) {
-
-                        cin.clear();
-                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-                        cout << "La llave solo debe contener letras: ";
-                        cin >> k;
-                    }
-
-                    cout << string(5, '-') << "Texto Decifrado"
-                         << string(5, '-') << "\n";
-
-                    cout << v.decifrado(c, k) << "\n";
-
+                    string c, k;
+                    if (!leerTexto("Favor ingrese la palabra a decifrar: ", c)) return;
+                    if (!leerClaveVig("Favor ingrese la palabra llave para el decifrado: ", k)) return;
+                    cout << string(5, '-') << "Texto Decifrado" << string(5, '-') << '\n';
+                    cout << v.decifrado(c, k) << '\n';
+                    vi++;
                     break;
                 }
-
-                case 4: {
+                case 4:
                     v.decifradotxt();
-
+                    vi++;
+                    break;
+                case 5:
                     break;
                 }
-
-                case 5: {
-                    break;
-                }
-                }
-
             } while (subop != 5);
-
             break;
         }
-
-        case 4: {
-            cout << "Saliendo del programa...\n";
-
+        case 4:
+            cout << "Cerrando sesion...\n";
+            break;
+        case 5:
+            if (admin) {
+                cout << "Eliminar usuario: pendiente de implementar.\n";
+            }
+            break;
+        case 6:
+            if (admin) usados();
+            break;
+        case 7:
+            if (admin) {
+                cout << "Historial de operaciones: pendiente de implementar.\n";
+            }
             break;
         }
-        }
-
     } while (op != 4);
-}
-void printVige(){
-    cout<<string(20,'=')<<"\n";
-    cout<<"--CIFRADO Vigenere--\n";
-    cout<<"1. Cifrar Texto\n";
-    cout<<"2. Cifrar Archivo.txt\n";
-    cout<<"3. Decifrar Texto\n";
-    cout<<"4. Decifrar Archivo.txt\n";
-    cout<<"5. Volver al Menu Principal\n";
-    cout<<string(20,'=')<<"\n";
-    cout<<"Seleccione: ";
-
 }
 
 void print() {
-    cout << string(20, '=') << "\n";
+    cout << string(20, '=') << '\n';
     cout << "CRIPTO MANAGER\n";
     cout << "1. Cifrado Cesar\n";
     cout << "2. Cifrado XOR\n";
     cout << "3. Cifrado Vigenere\n";
-    cout << "4. Salir\n";
-    cout << string(20, '=') << "\n";
-    cout << "Seleccione: ";
+    cout << "4. Cerrar Sesion\n";
+    cout << string(20, '=') << '\n';
+}
+
+void printAdmin() {
+    cout << string(20, '=') << '\n';
+    cout << "CRIPTO MANAGER - ADMIN\n";
+    cout << "1. Cifrado Cesar\n";
+    cout << "2. Cifrado XOR\n";
+    cout << "3. Cifrado Vigenere\n";
+    cout << "4. Cerrar Sesion\n";
+    cout << "5. Eliminar Usuario\n";
+    cout << "6. Estadisticas de Cifrados\n";
+    cout << "7. Historial de Operaciones\n";
+    cout << string(20, '=') << '\n';
 }
 
 void printCeasar() {
-    cout << string(20, '=') << "\n";
+    cout << string(20, '=') << '\n';
     cout << "--CIFRADO CESAR--\n";
     cout << "1. Cifrar Texto\n";
     cout << "2. Cifrar Archivo.txt\n";
     cout << "3. Decifrar Texto\n";
     cout << "4. Decifrar Archivo.txt\n";
     cout << "5. Volver al Menu Principal\n";
-    cout << string(20, '=') << "\n";
-    cout << "Seleccione: ";
+    cout << string(20, '=') << '\n';
 }
 
 void printXOR() {
-    cout << string(20, '=') << "\n";
+    cout << string(20, '=') << '\n';
     cout << "--CIFRADO XOR--\n";
     cout << "1. Cifrar Texto\n";
     cout << "2. Cifrar Archivo.txt\n";
     cout << "3. Decifrar Texto\n";
     cout << "4. Decifrar Archivo.txt\n";
     cout << "5. Volver al Menu Principal\n";
-    cout << string(20, '=') << "\n";
-    cout << "Seleccione: ";
+    cout << string(20, '=') << '\n';
 }
 
+void printVige() {
+    cout << string(20, '=') << '\n';
+    cout << "--CIFRADO Vigenere--\n";
+    cout << "1. Cifrar Texto\n";
+    cout << "2. Cifrar Archivo.txt\n";
+    cout << "3. Decifrar Texto\n";
+    cout << "4. Decifrar Archivo.txt\n";
+    cout << "5. Volver al Menu Principal\n";
+    cout << string(20, '=') << '\n';
+}
+
+
+void usados(){
+    cout<<"Cifrado |"<<string (8 ,' ')<<"|Cesar|"<<string (8 ,' ')<<"|XOR|"<<string (8 ,' ')<<"|Viginiere|"<<endl;
+    cout<<"Cantidad|"<<string (8 ,' ')<<ce<<string (8 ,' ')<<xo<<string (8 ,' ')<<vi<<endl;
+    cout<<"Total:"<<ce+xo+vi<<endl;
+}

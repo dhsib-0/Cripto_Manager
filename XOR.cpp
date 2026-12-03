@@ -1,3 +1,4 @@
+
 #include "Xor.h"
 #include <iostream>
 #include <fstream>
@@ -18,19 +19,21 @@ string XOR::cifrado(int tam, string palabra, string Key) {
         return "";
     }
 
-    if (palabra.size() > tam * tam) {
-        return "";
+    int filas = palabra.size() / tam;
+
+    if (palabra.size() % tam != 0) {
+        filas++;
     }
 
     int a = 0;
 
-    char **p = new char*[tam];
+    char **p = new char*[filas];
 
-    for (int f = 0; f < tam; f++) {
+    for (int f = 0; f < filas; f++) {
         p[f] = new char[tam];
     }
 
-    for (int f = 0; f < tam; f++) {
+    for (int f = 0; f < filas; f++) {
         for (int c = 0; c < tam; c++) {
 
             if (a < palabra.size()) {
@@ -43,7 +46,7 @@ string XOR::cifrado(int tam, string palabra, string Key) {
         }
     }
 
-    for (int f = 0; f < tam; f++) {
+    for (int f = 0; f < filas; f++) {
         delete[] p[f];
     }
 
@@ -62,7 +65,7 @@ void XOR::cifradotxt() {
     int a = 0;
     char letra;
 
-    cout << "Ingrese el tamano de la matriz:\n";
+    cout << "Ingrese el tamano de los bloques:\n";
     cin >> a;
 
     while (cin.fail() || a <= 0) {
@@ -73,7 +76,7 @@ void XOR::cifradotxt() {
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-        cout << "Ingrese un tamano de matriz valido:\n";
+        cout << "Ingrese un tamano de bloque valido:\n";
         cin >> a;
     }
 
@@ -131,7 +134,7 @@ void XOR::cifradotxt() {
     while (p.get(letra)) {
         temp += letra;
 
-        if (temp.size() == a * a) {
+        if (temp.size() == a) {
             Archivo_salida << cifrado(a, temp, Key);
             temp = "";
         }
@@ -163,7 +166,7 @@ void XOR::decifradotxt() {
     int a = 0;
     char letra;
 
-    cout << "Ingrese el tamano de la matriz:\n";
+    cout << "Ingrese el tamano de los bloques:\n";
     cin >> a;
 
     while (cin.fail() || a <= 0) {
@@ -174,7 +177,7 @@ void XOR::decifradotxt() {
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-        cout << "Ingrese un tamano de matriz valido:\n";
+        cout << "Ingrese un tamano de bloque valido:\n";
         cin >> a;
     }
 
@@ -232,7 +235,7 @@ void XOR::decifradotxt() {
     while (p.get(letra)) {
         temp += letra;
 
-        if (temp.size() == a * a) {
+        if (temp.size() == a) {
             Archivo_salida << decifrado(a, temp, Key);
             temp = "";
         }
@@ -264,7 +267,8 @@ string XOR::hexa(string palabra) {
     for (int i = 0; i < palabra.size(); i++) {
         res << hex << uppercase << setw(2)
         << setfill('0')
-        << static_cast<int>( static_cast<unsigned char>(palabra[i]));
+        << static_cast<int>(
+               static_cast<unsigned char>(palabra[i]));
     }
 
     return res.str();
@@ -274,7 +278,7 @@ string XOR::bytes(string palabra) {
     string res = "";
 
     if (palabra.empty() || palabra.size() % 3 != 0) {
-        return "";
+        return " Valor no aceptado";
     }
 
     for (int i = 0; i < palabra.size(); i += 3) {
@@ -282,14 +286,14 @@ string XOR::bytes(string palabra) {
 
         for (int j = 0; j < parte.size(); j++) {
             if (parte[j] < '0' || parte[j] > '9') {
-                return "";
+                return " Valor no Aceptado";
             }
         }
 
         int numero = stoi(parte);
 
         if (numero > 255) {
-            return "";
+            return " Valor no aceptado";
         }
 
         res += static_cast<char>(numero);

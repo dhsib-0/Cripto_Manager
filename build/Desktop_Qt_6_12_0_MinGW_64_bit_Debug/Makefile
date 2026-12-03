@@ -221,6 +221,30 @@ System.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\Cripto_Manager.dir\build.make CMakeFiles/Cripto_Manager.dir/System.cpp.s
 .PHONY : System.cpp.s
 
+User.obj: User.cpp.obj
+.PHONY : User.obj
+
+# target to build an object file
+User.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Cripto_Manager.dir\build.make CMakeFiles/Cripto_Manager.dir/User.cpp.obj
+.PHONY : User.cpp.obj
+
+User.i: User.cpp.i
+.PHONY : User.i
+
+# target to preprocess a source file
+User.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Cripto_Manager.dir\build.make CMakeFiles/Cripto_Manager.dir/User.cpp.i
+.PHONY : User.cpp.i
+
+User.s: User.cpp.s
+.PHONY : User.s
+
+# target to generate assembly for a file
+User.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Cripto_Manager.dir\build.make CMakeFiles/Cripto_Manager.dir/User.cpp.s
+.PHONY : User.cpp.s
+
 Vigenere.obj: Vigenere.cpp.obj
 .PHONY : Vigenere.obj
 
@@ -312,6 +336,9 @@ help:
 	@echo ... System.obj
 	@echo ... System.i
 	@echo ... System.s
+	@echo ... User.obj
+	@echo ... User.i
+	@echo ... User.s
 	@echo ... Vigenere.obj
 	@echo ... Vigenere.i
 	@echo ... Vigenere.s
